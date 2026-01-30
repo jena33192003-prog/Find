@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>老婆在哪裡?</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --cat-bg: #fffbf0; }
+        body { font-family: 'Noto Sans TC', sans-serif; background-color: var(--cat-bg); -webkit-tap-highlight-color: transparent; padding-top: env(safe-area-inset-top); }
+        .app-card { box-shadow: 0 10px 25px -5px rgba(251, 191, 36, 0.1), 0 8px 10px -6px rgba(251, 191, 36, 0.1); transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        .app-card:active { transform: scale(0.96); }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .sticky-header { background: rgba(255, 251, 240, 0.95); backdrop-filter: blur(10px); }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <div class="sticky top-0 z-50 sticky-header pt-8 pb-4 px-6 border-b border-amber-100/50">
+        <div class="max-w-md mx-auto">
+            <div class="flex items-center justify-between mb-2">
+                <h1 class="text-3xl font-black text-amber-900 tracking-tight">老婆在哪裡?</h1>
+                <div class="bg-amber-100 p-2 rounded-2xl text-xl shadow-inner">🐾</div>
+            </div>
+            <p class="text-amber-600 text-sm font-bold mb-6">自己先找，找不到再問老婆大人</p>
+            
+            <div class="relative">
+                <input type="text" id="searchInput" oninput="filterItems()" 
+                    placeholder="今天想找什麼喵？" 
+                    class="w-full p-5 pl-14 rounded-3xl bg-white border-2 border-transparent shadow-xl focus:border-amber-400 focus:ring-0 text-lg text-amber-900 font-medium">
+                <span class="absolute left-5 top-1/2 -translate-y-1/2 text-2xl">🔍</span>
+            </div>
+
+            <div class="flex gap-3 mt-6 overflow-x-auto no-scrollbar pb-2">
+                <button onclick="setFilter('')" class="tag-btn px-6 py-2 bg-amber-500 text-white rounded-2xl text-sm font-bold shadow-lg shadow-amber-200">全部</button>
+                <button onclick="setFilter('客廳')" class="tag-btn px-6 py-2 bg-white text-amber-700 rounded-2xl text-sm font-bold shadow-md">客廳</button>
+                <button onclick="setFilter('廚房')" class="tag-btn px-6 py-2 bg-white text-amber-700 rounded-2xl text-sm font-bold shadow-md">廚房</button>
+                <button onclick="setFilter('主臥')" class="tag-btn px-6 py-2 bg-white text-amber-700 rounded-2xl text-sm font-bold shadow-md">主臥</button>
+                <button onclick="setFilter('書房')" class="tag-btn px-6 py-2 bg-white text-amber-700 rounded-2xl text-sm font-bold shadow-md">書房</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-md mx-auto px-6 mt-6 pb-20">
+        <div id="itemList" class="space-y-4"></div>
+        <div id="noResult" class="hidden text-center py-24">
+            <div class="text-7xl mb-6">🐈💨</div>
+            <h3 class="text-xl font-bold text-amber-900">喵！這裡沒看到</h3>
+            <p class="text-amber-500 font-medium leading-relaxed">去問老婆大人前<br>要不要再翻一下櫃子？</p>
+        </div>
+    </div>
+
+    <script>
+        const inventory = [{"r": "客廳", "s": "電視櫃下方", "l": "抽屜1", "i": "桌遊類"}, {"r": "客廳", "s": "電視櫃下方", "l": "抽屜3", "i": "醫藥類"}, {"r": "客廳", "s": "電視櫃下方", "l": "抽屜3", "i": "眼鏡盒、蠟燭、打火機、手電筒、防蚊液、行李秤"}, {"r": "客廳", "s": "電視櫃下方", "l": "抽屜4", "i": "行動電源、充電線、電池"}, {"r": "客廳", "s": "電視櫃左方 (東白櫃)", "l": "櫃1", "i": "寵物文件、頭套、衣物、牽繩"}, {"r": "客廳", "s": "電視櫃左方 (東白櫃)", "l": "櫃2", "i": "玩具、用品"}, {"r": "客廳", "s": "電視櫃左方 (東白櫃)", "l": "櫃3", "i": "罐頭、點心、貓草"}, {"r": "客廳", "s": "電視櫃左方 (東白櫃)", "l": "櫃4", "i": "小外出袋、飼料"}, {"r": "客廳", "s": "電視櫃左方 (東白櫃)", "l": "櫃5", "i": "大外出袋"}, {"r": "餐廳", "s": "吊櫃", "l": "櫃1", "i": "行李箱*2、水電零件、洗地機零件"}, {"r": "餐廳", "s": "吊櫃", "l": "櫃2", "i": "行李箱*3、安全帽"}, {"r": "餐廳", "s": "吊櫃", "l": "櫃3", "i": "紀念品"}, {"r": "餐廳", "s": "上櫃", "l": "櫃1上", "i": "雨衣、雨傘"}, {"r": "餐廳", "s": "上櫃", "l": "櫃1下", "i": "染髮用品、消毒用品"}, {"r": "餐廳", "s": "上櫃", "l": "櫃2上", "i": "少用的電器"}, {"r": "餐廳", "s": "上櫃", "l": "櫃2下", "i": "生活及清潔用品之備品"}, {"r": "餐廳", "s": "上櫃", "l": "櫃3上", "i": "毛巾、衛生紙、除塵紙、去味大師"}, {"r": "餐廳", "s": "上櫃", "l": "櫃3下", "i": "麻將墊、麻將紙、零食櫃"}, {"r": "餐廳", "s": "下櫃", "l": "櫃1上", "i": "保固書、說明書、"}, {"r": "餐廳", "s": "下櫃", "l": "櫃1下", "i": "維修工具"}, {"r": "餐廳", "s": "下櫃", "l": "櫃2上", "i": "露營用品"}, {"r": "餐廳", "s": "下櫃", "l": "櫃2下", "i": "露營用品"}, {"r": "餐廳", "s": "下櫃", "l": "櫃3上", "i": "運動用品"}, {"r": "餐廳", "s": "下櫃", "l": "櫃3下", "i": "露營用品"}, {"r": "餐廳", "s": "鏡櫃", "l": "櫃1", "i": "外出：掛繩、帽子、外套、小包包"}, {"r": "餐廳", "s": "鏡櫃", "l": "櫃2", "i": "口罩、紙袋、購物袋"}, {"r": "餐廳", "s": "鏡櫃", "l": "櫃3", "i": "登機箱、不常用的包包"}, {"r": "餐廳", "s": "鏡櫃", "l": "櫃4", "i": "鞋子"}, {"r": "餐廳", "s": "鞋櫃", "l": "抽屜1", "i": "臨時信件、發票、木頭章、剪刀"}, {"r": "餐廳", "s": "鞋櫃", "l": "抽屜2", "i": "襪子"}, {"r": "廚房", "s": "左側", "l": "抽屜1", "i": "杯子"}, {"r": "廚房", "s": "左側", "l": "抽屜2", "i": "保鮮膜、鋁箔紙、烘培紙、密封袋、隔熱墊、電子秤"}, {"r": "廚房", "s": "左側", "l": "櫃1上", "i": "電磁爐、果汁機、電烤盤、熱壓機、常用食材"}, {"r": "廚房", "s": "左側", "l": "櫃1下", "i": "園藝用品、塑膠袋"}, {"r": "廚房", "s": "左側", "l": "櫃2", "i": "露營燈具、廚具"}, {"r": "廚房", "s": "左側", "l": "櫃3上", "i": "食品盒、保溫杯、水桶、托盤"}, {"r": "廚房", "s": "左側", "l": "櫃3下", "i": "米桶、保溫杯"}, {"r": "廚房", "s": "右側上", "l": "櫃1上", "i": "米"}, {"r": "廚房", "s": "右側上", "l": "櫃1下", "i": "調味料備品、廚房用具（刨絲器、瀝水籃等）"}, {"r": "廚房", "s": "右側上", "l": "櫃2上", "i": "食品"}, {"r": "廚房", "s": "右側上", "l": "櫃2下", "i": "食品"}, {"r": "廚房", "s": "右側下", "l": "抽屜1", "i": "鍋碗瓢盆"}, {"r": "廚房", "s": "右側下", "l": "抽屜2", "i": "鍋碗瓢盆"}, {"r": "廚房", "s": "右側下", "l": "流理臺下櫃", "i": "清潔用品、洗碗用品、廚房紙巾、垃圾袋"}, {"r": "書房", "s": "左下櫃", "l": "1層", "i": "電腦用品"}, {"r": "書房", "s": "左下櫃", "l": "2層", "i": "電腦用品"}, {"r": "書房", "s": "左中櫃", "l": "1層", "i": "保單、家用、醫療"}, {"r": "書房", "s": "左中櫃", "l": "2層", "i": "宗教"}, {"r": "書房", "s": "右中櫃", "l": "1層", "i": "旅遊用品、外幣、明信片"}, {"r": "書房", "s": "右中櫃", "l": "2層", "i": "家用(戶籍謄本)、信用卡、存摺"}, {"r": "書房", "s": "右下櫃", "l": "1層", "i": "卡片、紀念品"}, {"r": "書房", "s": "右下櫃", "l": "2層", "i": "台電、公務員、大學文件"}, {"r": "主臥", "s": "吊櫃", "l": "櫃1", "i": "少穿衣物"}, {"r": "主臥", "s": "吊櫃", "l": "櫃2", "i": "換季衣物"}, {"r": "主臥", "s": "衣櫃", "l": "左上櫃", "i": "少穿的大外套、少穿的工作服"}, {"r": "主臥", "s": "衣櫃", "l": "右上櫃", "i": "NUBRA、媽的衣物、遮陽帽、熨斗、美髮器材、旅行備品、洗臉巾備品"}, {"r": "主臥", "s": "衣櫃", "l": "左吊區", "i": "男生大衣、長短袖"}, {"r": "主臥", "s": "衣櫃", "l": "右吊區", "i": "女生外套、長短袖"}, {"r": "主臥", "s": "衣櫃", "l": "左下櫃", "i": "包包*2、男生帥長褲"}, {"r": "主臥", "s": "衣櫃", "l": "右下櫃", "i": "女生常穿長短褲、裙子"}, {"r": "主臥", "s": "衣櫃", "l": "左抽屜1", "i": "游泳用、發熱衣褲"}, {"r": "主臥", "s": "衣櫃", "l": "左抽屜2", "i": "圍巾、毛帽、手套、長襪、絲襪"}, {"r": "主臥", "s": "衣櫃", "l": "右抽屜1", "i": "女生內衣褲、衛生棉、背心"}, {"r": "主臥", "s": "衣櫃", "l": "右抽屜2", "i": "男生長短褲、男生內褲"}, {"r": "主臥", "s": "梳妝台", "l": "左抽", "i": "髮飾、首飾、梳子"}, {"r": "主臥", "s": "梳妝台", "l": "右抽", "i": "化妝品、保養品"}, {"r": "主臥", "s": "床頭櫃", "l": "右抽1", "i": "閱讀器"}, {"r": "主臥", "s": "床頭櫃", "l": "右抽2", "i": "化妝棉、刷具"}, {"r": "主臥", "s": "床頭櫃", "l": "右抽3", "i": "眼部按摩、眼罩、暖肚"}, {"r": "主臥", "s": "床底", "l": "抽屜1", "i": "拋棄式拖鞋、手錶盒"}, {"r": "主臥", "s": "床底", "l": "抽屜2", "i": "面膜、保養備品"}, {"r": "主臥", "s": "床底", "l": "抽屜3", "i": "床包"}, {"r": "次臥", "s": "層架", "l": "層架1", "i": "空箱、空箱(浴巾)、大紙袋"}, {"r": "次臥", "s": "層架", "l": "層架2", "i": "棉被、寶寶用品"}, {"r": "次臥", "s": "層架", "l": "層架3", "i": "健身用品、精品包裝"}, {"r": "次臥", "s": "層架", "l": "層架4", "i": "泡腳桶、婚禮用品"}, {"r": "次臥", "s": "床頭櫃", "l": "左邊", "i": "外送袋、電熱毯、棉被"}, {"r": "次臥", "s": "床頭櫃", "l": "右邊", "i": "抱枕、露營寢具"}];
+        function renderItems(data) {
+            const list = document.getElementById('itemList');
+            list.innerHTML = '';
+            data.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'app-card bg-white p-5 rounded-[2rem] flex flex-col gap-3';
+                card.innerHTML = `<div class="flex items-center justify-between"><span class="text-[10px] font-black uppercase tracking-widest text-amber-500/80 bg-amber-50 px-3 py-1 rounded-full">${item.r} • ${item.s}</span><span class="bg-amber-100 text-amber-700 text-[11px] px-3 py-1 rounded-full font-bold shadow-inner">${item.l}</span></div><h2 class="text-amber-950 font-bold text-xl px-1">${item.i}</h2>`;
+                list.appendChild(card);
+            });
+            document.getElementById('noResult').classList.toggle('hidden', data.length > 0);
+        }
+        function filterItems() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = inventory.filter(item => item.i.toLowerCase().includes(query) || item.r.toLowerCase().includes(query) || item.s.toLowerCase().includes(query));
+            renderItems(filtered);
+        }
+        function setFilter(region) {
+            document.getElementById('searchInput').value = region;
+            filterItems();
+        }
+        renderItems(inventory);
+    </script>
+</body>
+</html>
