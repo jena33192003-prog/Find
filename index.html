@@ -1,83 +1,272 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-    <link rel="apple-touch-icon" href="icon.png">
-<link rel="icon" type="image/png" href="icon.png">
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>老婆在哪裡?</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>老婆在哪裡？ 2.0 智能家居收納導航</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        :root { --cat-bg: #fffbf0; }
-        body { font-family: 'Noto Sans TC', sans-serif; background-color: var(--cat-bg); -webkit-tap-highlight-color: transparent; padding-top: env(safe-area-inset-top); }
-        .app-card { box-shadow: 0 10px 25px -5px rgba(251, 191, 36, 0.1), 0 8px 10px -6px rgba(251, 191, 36, 0.1); transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
-        .app-card:active { transform: scale(0.96); }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .sticky-header { background: rgba(255, 251, 240, 0.95); backdrop-filter: blur(10px); }
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap');
+        body { font-family: 'Noto Sans TC', sans-serif; }
     </style>
 </head>
-<body class="min-h-screen">
+<body class="bg-slate-50 text-slate-800 min-h-screen pb-12">
 
-    <div class="sticky top-0 z-50 sticky-header pt-8 pb-4 px-6 border-b border-amber-100/50">
-        <div class="max-w-md mx-auto">
-            <div class="flex items-center justify-between mb-2">
-                <h1 class="text-3xl font-black text-amber-900 tracking-tight">老婆在哪裡?</h1>
-                <div class="bg-amber-100 p-2 rounded-2xl text-xl shadow-inner">🐾</div>
+    <header class="bg-gradient-to-r from-indigo-600 to-violet-700 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-xl font-bold tracking-wider flex items-center gap-2">
+                <i class="fa-solid fa-compass-rose text-amber-300 animate-spin-slow"></i>
+                老婆在哪裡？ <span class="text-xs bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full font-semibold">v2.0 實體版</span>
+            </h1>
+            <span class="text-xs text-indigo-100 bg-indigo-500/30 px-3 py-1 rounded-md" id="stats-summary">正在讀取庫存...</span>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 mt-6">
+        
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 mb-6">
+            <div class="relative mb-4">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-3.5 text-slate-400"></i>
+                <input type="text" id="search-input" placeholder="輸入關鍵字（如：自拍棒、保證書、貓草、護照）..." 
+                    class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all text-base">
             </div>
-            <p class="text-amber-600 text-sm font-bold mb-6">自己先找，找不到再問老婆大人</p>
             
-            <div class="relative">
-                <input type="text" id="searchInput" oninput="filterItems()" 
-                    placeholder="今天想找什麼喵？" 
-                    class="w-full p-5 pl-14 rounded-3xl bg-white border-2 border-transparent shadow-xl focus:border-amber-400 focus:ring-0 text-lg text-amber-900 font-medium">
-                <span class="absolute left-5 top-1/2 -translate-y-1/2 text-2xl">🔍</span>
-            </div>
-
-            <div class="flex gap-3 mt-6 overflow-x-auto no-scrollbar pb-2">
-                <button onclick="setFilter('')" class="tag-btn px-6 py-2 bg-amber-500 text-white rounded-2xl text-sm font-bold shadow-lg shadow-amber-200">全部</button>
-                <button onclick="setFilter('客廳')" class="tag-btn px-6 py-2 bg-white text-amber-700 rounded-2xl text-sm font-bold shadow-md">客廳</button>
-                <button onclick="setFilter('廚房')" class="tag-btn px-6 py-2 bg-white text-amber-700 rounded-2xl text-sm font-bold shadow-md">廚房</button>
-                <button onclick="setFilter('主臥')" class="tag-btn px-6 py-2 bg-white text-amber-700 rounded-2xl text-sm font-bold shadow-md">主臥</button>
-                <button onclick="setFilter('書房')" class="tag-btn px-6 py-2 bg-white text-amber-700 rounded-2xl text-sm font-bold shadow-md">書房</button>
+            <div class="flex flex-wrap gap-2 overflow-x-auto pb-1" id="area-tags">
+                <button class="area-tag bg-indigo-600 text-white px-4 py-1.5 rounded-full text-sm font-medium transition-all shadow-sm shadow-indigo-100" data-area="all">全部區域</button>
             </div>
         </div>
-    </div>
 
-    <div class="max-w-md mx-auto px-6 mt-6 pb-20">
-        <div id="itemList" class="space-y-4"></div>
-        <div id="noResult" class="hidden text-center py-24">
-            <div class="text-7xl mb-6">🐈💨</div>
-            <h3 class="text-xl font-bold text-amber-900">喵！這裡沒看到</h3>
-            <p class="text-amber-500 font-medium leading-relaxed">去問老婆大人前<br>要不要再翻一下櫃子？</p>
+        <div id="results-container" class="space-y-4">
+            </div>
+
+        <div id="empty-state" class="hidden text-center py-16 text-slate-400">
+            <i class="fa-regular fa-folder-open text-5xl mb-3 block"></i>
+            <p class="text-base font-medium">翻箱倒櫃也找不到這個東西...</p>
+            <p class="text-xs text-slate-400 mt-1">換個關鍵字，或檢查看看是不是在猶豫箱裡？</p>
         </div>
-    </div>
+    </main>
 
     <script>
-        const inventory = [{"r": "客廳", "s": "電視櫃下方", "l": "抽屜1", "i": "桌遊類"}, {"r": "客廳", "s": "電視櫃下方", "l": "抽屜3", "i": "醫藥類"}, {"r": "客廳", "s": "電視櫃下方", "l": "抽屜3", "i": "眼鏡盒、蠟燭、打火機、手電筒、防蚊液、行李秤"}, {"r": "客廳", "s": "電視櫃下方", "l": "抽屜4", "i": "行動電源、充電線、電池"}, {"r": "客廳", "s": "電視櫃左方 (東白櫃)", "l": "櫃1", "i": "寵物文件、頭套、衣物、牽繩"}, {"r": "客廳", "s": "電視櫃左方 (東白櫃)", "l": "櫃2", "i": "玩具、用品"}, {"r": "客廳", "s": "電視櫃左方 (東白櫃)", "l": "櫃3", "i": "罐頭、點心、貓草"}, {"r": "客廳", "s": "電視櫃左方 (東白櫃)", "l": "櫃4", "i": "小外出袋、飼料"}, {"r": "客廳", "s": "電視櫃左方 (東白櫃)", "l": "櫃5", "i": "大外出袋"}, {"r": "餐廳", "s": "吊櫃", "l": "櫃1", "i": "行李箱*2、水電零件、洗地機零件"}, {"r": "餐廳", "s": "吊櫃", "l": "櫃2", "i": "行李箱*3、安全帽"}, {"r": "餐廳", "s": "吊櫃", "l": "櫃3", "i": "紀念品"}, {"r": "餐廳", "s": "上櫃", "l": "櫃1上", "i": "雨衣、雨傘"}, {"r": "餐廳", "s": "上櫃", "l": "櫃1下", "i": "染髮用品、消毒用品"}, {"r": "餐廳", "s": "上櫃", "l": "櫃2上", "i": "少用的電器"}, {"r": "餐廳", "s": "上櫃", "l": "櫃2下", "i": "生活及清潔用品之備品"}, {"r": "餐廳", "s": "上櫃", "l": "櫃3上", "i": "毛巾、衛生紙、除塵紙、去味大師"}, {"r": "餐廳", "s": "上櫃", "l": "櫃3下", "i": "麻將墊、麻將紙、零食櫃"}, {"r": "餐廳", "s": "下櫃", "l": "櫃1上", "i": "保固書、說明書、"}, {"r": "餐廳", "s": "下櫃", "l": "櫃1下", "i": "維修工具"}, {"r": "餐廳", "s": "下櫃", "l": "櫃2上", "i": "露營用品"}, {"r": "餐廳", "s": "下櫃", "l": "櫃2下", "i": "露營用品"}, {"r": "餐廳", "s": "下櫃", "l": "櫃3上", "i": "運動用品"}, {"r": "餐廳", "s": "下櫃", "l": "櫃3下", "i": "露營用品"}, {"r": "餐廳", "s": "鏡櫃", "l": "櫃1", "i": "外出：掛繩、帽子、外套、小包包"}, {"r": "餐廳", "s": "鏡櫃", "l": "櫃2", "i": "口罩、紙袋、購物袋"}, {"r": "餐廳", "s": "鏡櫃", "l": "櫃3", "i": "登機箱、不常用的包包"}, {"r": "餐廳", "s": "鏡櫃", "l": "櫃4", "i": "鞋子"}, {"r": "餐廳", "s": "鞋櫃", "l": "抽屜1", "i": "臨時信件、發票、木頭章、剪刀"}, {"r": "餐廳", "s": "鞋櫃", "l": "抽屜2", "i": "襪子"}, {"r": "廚房", "s": "左側", "l": "抽屜1", "i": "杯子"}, {"r": "廚房", "s": "左側", "l": "抽屜2", "i": "保鮮膜、鋁箔紙、烘培紙、密封袋、隔熱墊、電子秤"}, {"r": "廚房", "s": "左側", "l": "櫃1上", "i": "電磁爐、果汁機、電烤盤、熱壓機、常用食材"}, {"r": "廚房", "s": "左側", "l": "櫃1下", "i": "園藝用品、塑膠袋"}, {"r": "廚房", "s": "左側", "l": "櫃2", "i": "露營燈具、廚具"}, {"r": "廚房", "s": "左側", "l": "櫃3上", "i": "食品盒、保溫杯、水桶、托盤"}, {"r": "廚房", "s": "左側", "l": "櫃3下", "i": "米桶、保溫杯"}, {"r": "廚房", "s": "右側上", "l": "櫃1上", "i": "米"}, {"r": "廚房", "s": "右側上", "l": "櫃1下", "i": "調味料備品、廚房用具（刨絲器、瀝水籃等）"}, {"r": "廚房", "s": "右側上", "l": "櫃2上", "i": "食品"}, {"r": "廚房", "s": "右側上", "l": "櫃2下", "i": "食品"}, {"r": "廚房", "s": "右側下", "l": "抽屜1", "i": "鍋碗瓢盆"}, {"r": "廚房", "s": "右側下", "l": "抽屜2", "i": "鍋碗瓢盆"}, {"r": "廚房", "s": "右側下", "l": "流理臺下櫃", "i": "清潔用品、洗碗用品、廚房紙巾、垃圾袋"}, {"r": "書房", "s": "左下櫃", "l": "1層", "i": "電腦用品"}, {"r": "書房", "s": "左下櫃", "l": "2層", "i": "電腦用品"}, {"r": "書房", "s": "左中櫃", "l": "1層", "i": "保單、家用、醫療"}, {"r": "書房", "s": "左中櫃", "l": "2層", "i": "宗教"}, {"r": "書房", "s": "右中櫃", "l": "1層", "i": "旅遊用品、外幣、明信片"}, {"r": "書房", "s": "右中櫃", "l": "2層", "i": "家用(戶籍謄本)、信用卡、存摺"}, {"r": "書房", "s": "右下櫃", "l": "1層", "i": "卡片、紀念品"}, {"r": "書房", "s": "右下櫃", "l": "2層", "i": "台電、公務員、大學文件"}, {"r": "主臥", "s": "吊櫃", "l": "櫃1", "i": "少穿衣物"}, {"r": "主臥", "s": "吊櫃", "l": "櫃2", "i": "換季衣物"}, {"r": "主臥", "s": "衣櫃", "l": "左上櫃", "i": "少穿的大外套、少穿的工作服"}, {"r": "主臥", "s": "衣櫃", "l": "右上櫃", "i": "NUBRA、媽的衣物、遮陽帽、熨斗、美髮器材、旅行備品、洗臉巾備品"}, {"r": "主臥", "s": "衣櫃", "l": "左吊區", "i": "男生大衣、長短袖"}, {"r": "主臥", "s": "衣櫃", "l": "右吊區", "i": "女生外套、長短袖"}, {"r": "主臥", "s": "衣櫃", "l": "左下櫃", "i": "包包*2、男生帥長褲"}, {"r": "主臥", "s": "衣櫃", "l": "右下櫃", "i": "女生常穿長短褲、裙子"}, {"r": "主臥", "s": "衣櫃", "l": "左抽屜1", "i": "游泳用、發熱衣褲"}, {"r": "主臥", "s": "衣櫃", "l": "左抽屜2", "i": "圍巾、毛帽、手套、長襪、絲襪"}, {"r": "主臥", "s": "衣櫃", "l": "右抽屜1", "i": "女生內衣褲、衛生棉、背心"}, {"r": "主臥", "s": "衣櫃", "l": "右抽屜2", "i": "男生長短褲、男生內褲"}, {"r": "主臥", "s": "梳妝台", "l": "左抽", "i": "髮飾、首飾、梳子"}, {"r": "主臥", "s": "梳妝台", "l": "右抽", "i": "化妝品、保養品"}, {"r": "主臥", "s": "床頭櫃", "l": "右抽1", "i": "閱讀器"}, {"r": "主臥", "s": "床頭櫃", "l": "右抽2", "i": "化妝棉、刷具"}, {"r": "主臥", "s": "床頭櫃", "l": "右抽3", "i": "眼部按摩、眼罩、暖肚"}, {"r": "主臥", "s": "床底", "l": "抽屜1", "i": "拋棄式拖鞋、手錶盒"}, {"r": "主臥", "s": "床底", "l": "抽屜2", "i": "面膜、保養備品"}, {"r": "主臥", "s": "床底", "l": "抽屜3", "i": "床包"}, {"r": "次臥", "s": "層架", "l": "層架1", "i": "空箱、空箱(浴巾)、大紙袋"}, {"r": "次臥", "s": "層架", "l": "層架2", "i": "棉被、寶寶用品"}, {"r": "次臥", "s": "層架", "l": "層架3", "i": "健身用品、精品包裝"}, {"r": "次臥", "s": "層架", "l": "層架4", "i": "泡腳桶、婚禮用品"}, {"r": "次臥", "s": "床頭櫃", "l": "左邊", "i": "外送袋、電熱毯、棉被"}, {"r": "次臥", "s": "床頭櫃", "l": "右邊", "i": "抱枕、露營寢具"}];
-        function renderItems(data) {
-            const list = document.getElementById('itemList');
-            list.innerHTML = '';
-            data.forEach(item => {
-                const card = document.createElement('div');
-                card.className = 'app-card bg-white p-5 rounded-[2rem] flex flex-col gap-3';
-                card.innerHTML = `<div class="flex items-center justify-between"><span class="text-[10px] font-black uppercase tracking-widest text-amber-500/80 bg-amber-50 px-3 py-1 rounded-full">${item.r} • ${item.s}</span><span class="bg-amber-100 text-amber-700 text-[11px] px-3 py-1 rounded-full font-bold shadow-inner">${item.l}</span></div><h2 class="text-amber-950 font-bold text-xl px-1">${item.i}</h2>`;
-                list.appendChild(card);
+        // 讀取自您最新上傳的 Excel 110 筆收納明細
+        const storageData = [
+    { "id": 1, "area": "客廳", "furniture": "電視櫃", "subspace": "抽屜1", "items": "桌遊類" },
+    { "id": 2, "area": "客廳", "furniture": "電視櫃", "subspace": "抽屜2", "items": "醫藥類" },
+    { "id": 3, "area": "客廳", "furniture": "電視櫃", "subspace": "抽屜3", "items": "眼鏡盒、蠟燭、打火機、手電筒、防蚊液、行李秤" },
+    { "id": 4, "area": "客廳", "furniture": "電視櫃", "subspace": "抽屜4", "items": "行動電源、充電線、電池" },
+    { "id": 5, "area": "客廳", "furniture": "東白櫃", "subspace": "櫃1", "items": "寵物文件、頭套、衣物、牽繩" },
+    { "id": 6, "area": "客廳", "furniture": "東白櫃", "subspace": "櫃2", "items": "玩具、用品" },
+    { "id": 7, "area": "客廳", "furniture": "東白櫃", "subspace": "櫃3", "items": "罐頭、點心、貓草" },
+    { "id": 8, "area": "客廳", "furniture": "東白櫃", "subspace": "櫃4", "items": "小外出袋、飼料" },
+    { "id": 9, "area": "客廳", "furniture": "東白櫃", "subspace": "櫃5", "items": "大外出袋" },
+    { "id": 10, "area": "餐廳", "furniture": "吊櫃", "subspace": "櫃1", "items": "行李箱*2、水龍頭零件、洗地機零件" },
+    { "id": 11, "area": "餐廳", "furniture": "吊櫃", "subspace": "櫃2", "items": "行李箱*3、安全帽" },
+    { "id": 12, "area": "餐廳", "furniture": "吊櫃", "subspace": "櫃3", "items": "收納空箱、少用紀念品" },
+    { "id": 13, "area": "餐廳", "furniture": "上櫃", "subspace": "櫃1上", "items": "雨衣、雨傘" },
+    { "id": 14, "area": "餐廳", "furniture": "上櫃", "subspace": "櫃1下", "items": "染髮用品、消毒用品" },
+    { "id": 15, "area": "餐廳", "furniture": "上櫃", "subspace": "櫃2上", "items": "少用的電器" },
+    { "id": 16, "area": "餐廳", "furniture": "上櫃", "subspace": "櫃2下", "items": "生活及清潔用品之備品" },
+    { "id": 17, "area": "餐廳", "furniture": "上櫃", "subspace": "櫃3上", "items": "毛巾、衛生紙、除塵紙、去味大師" },
+    { "id": 18, "area": "餐廳", "furniture": "上櫃", "subspace": "櫃3下", "items": "麻將墊、麻將紙、零食櫃" },
+    { "id": 19, "area": "餐廳", "furniture": "下櫃", "subspace": "櫃1上", "items": "保固書、說明書、捲尺、膠帶、防撞材料、自拍棒" },
+    { "id": 20, "area": "餐廳", "furniture": "下櫃", "subspace": "櫃1下", "items": "維修工具" },
+    { "id": 21, "area": "餐廳", "furniture": "下櫃", "subspace": "櫃2上", "items": "露營用品" },
+    { "id": 22, "area": "餐廳", "furniture": "下櫃", "subspace": "櫃2下", "items": "露營用品" },
+    { "id": 23, "area": "餐廳", "furniture": "下櫃", "subspace": "櫃3上", "items": "運動用品" },
+    { "id": 24, "area": "餐廳", "furniture": "下櫃", "subspace": "櫃3下", "items": "露營用品" },
+    { "id": 25, "area": "餐廳", "furniture": "鏡櫃", "subspace": "櫃1", "items": "外出：掛繩、帽子、外套、小包包" },
+    { "id": 26, "area": "餐廳", "furniture": "鏡櫃", "subspace": "櫃2", "items": "口罩、紙袋、購物袋" },
+    { "id": 27, "area": "餐廳", "furniture": "鏡櫃", "subspace": "櫃3", "items": "登機箱、包包" },
+    { "id": 28, "area": "餐廳", "furniture": "鏡櫃", "subspace": "櫃4", "items": "鞋子" },
+    { "id": 29, "area": "餐廳", "furniture": "鞋櫃", "subspace": "抽屜1", "items": "紅包袋、發票、優惠券、臨時信件、木頭章、剪刀、備用鑰匙、管理費收據" },
+    { "id": 30, "area": "餐廳", "furniture": "鞋櫃", "subspace": "抽屜2", "items": "襪子" },
+    { "id": 31, "area": "廚房", "furniture": "左側", "subspace": "抽屜1", "items": "杯子" },
+    { "id": 32, "area": "廚房", "furniture": "左側", "subspace": "抽屜2", "items": "保鮮膜、鋁箔紙、烘培紙、密封袋、隔熱墊、電子秤" },
+    { "id": 33, "area": "廚房", "furniture": "左側", "subspace": "櫃1上", "items": "電磁爐、果汁機、電烤盤、熱壓機、常用食品" },
+    { "id": 34, "area": "廚房", "furniture": "左側", "subspace": "櫃1下", "items": "塑膠袋、園藝用品" },
+    { "id": 35, "area": "廚房", "furniture": "左側", "subspace": "櫃2", "items": "露營燈具及廚具" },
+    { "id": 36, "area": "廚房", "furniture": "左側", "subspace": "櫃3上", "items": "保鮮盒、水壺、水桶、托盤" },
+    { "id": 37, "area": "廚房", "furniture": "左側", "subspace": "櫃3下", "items": "米桶、保溫杯" },
+    { "id": 38, "area": "廚房", "furniture": "右側上", "subspace": "櫃1上", "items": "米" },
+    { "id": 39, "area": "廚房", "furniture": "右側上", "subspace": "櫃1下", "items": "調味料備品、廚房用具（刨絲器、瀝水籃等）" },
+    { "id": 40, "area": "廚房", "furniture": "右側上", "subspace": "櫃2上", "items": "乾貨食材" },
+    { "id": 41, "area": "廚房", "furniture": "右側上", "subspace": "櫃2下", "items": "乾貨食材" },
+    { "id": 42, "area": "廚房", "furniture": "右側下", "subspace": "抽屜1", "items": "鍋碗瓢盆" },
+    { "id": 43, "area": "廚房", "furniture": "右側下", "subspace": "抽屜2", "items": "鍋碗瓢盆" },
+    { "id": 44, "area": "廚房", "furniture": "右側下", "subspace": "流理臺下櫃", "items": "清潔用品、洗碗用品、廚房紙巾、垃圾袋" },
+    { "id": 45, "area": "書房", "furniture": "左透明櫃", "subspace": "1層", "items": "公共行政用書" },
+    { "id": 46, "area": "書房", "furniture": "左透明櫃", "subspace": "2層", "items": "補習班用書" },
+    { "id": 47, "area": "書房", "furniture": "left透明櫃", "subspace": "3層", "items": "補習班用書" },
+    { "id": 48, "area": "書房", "furniture": "左透明櫃", "subspace": "4層", "items": "英文" },
+    { "id": 49, "area": "書房", "furniture": "左透明櫃", "subspace": "5層", "items": "英文" },
+    { "id": 50, "area": "書房", "furniture": "左開放櫃", "subspace": "1層", "items": "宗教" },
+    { "id": 51, "area": "書房", "furniture": "左開放櫃", "subspace": "2層", "items": "不凋花" },
+    { "id": 52, "area": "書房", "furniture": "左開放櫃", "subspace": "3層", "items": "娃娃" },
+    { "id": 53, "area": "書房", "furniture": "左開放櫃", "subspace": "4層", "items": "娃娃" },
+    { "id": 54, "area": "書房", "furniture": "左開放櫃", "subspace": "5層", "items": "喜愛書籍" },
+    { "id": 55, "area": "書房", "furniture": "左開放櫃", "subspace": "6層", "items": "日文" },
+    { "id": 56, "area": "書房", "furniture": "右透明櫃", "subspace": "1層", "items": "共同科目" },
+    { "id": 57, "area": "書房", "furniture": "右透明櫃", "subspace": "2層", "items": "刑法" },
+    { "id": 58, "area": "書房", "furniture": "右透明櫃", "subspace": "3層", "items": "民法" },
+    { "id": 59, "area": "書房", "furniture": "右透明櫃", "subspace": "4層", "items": "行政法" },
+    { "id": 60, "area": "書房", "furniture": "右透明櫃", "subspace": "5層", "items": "憲法及其他" },
+    { "id": 61, "area": "書房", "furniture": "右開放櫃", "subspace": "1層", "items": "娃娃" },
+    { "id": 62, "area": "書房", "furniture": "右開放櫃", "subspace": "2層", "items": "娃娃" },
+    { "id": 63, "area": "書房", "furniture": "右開放櫃", "subspace": "3層", "items": "娃娃" },
+    { "id": 64, "area": "書房", "furniture": "右開放櫃", "subspace": "4層", "items": "鬼滅之刃" },
+    { "id": 65, "area": "書房", "furniture": "右開放櫃", "subspace": "5層", "items": "（空空如也）" },
+    { "id": 66, "area": "書房", "furniture": "右開放櫃", "subspace": "6層", "items": "排球少年" },
+    { "id": 67, "area": "書房", "furniture": "中透明櫃", "subspace": "1層", "items": "台電受訓" },
+    { "id": 68, "area": "書房", "furniture": "中透明櫃", "subspace": "2層", "items": "台電考試" },
+    { "id": 69, "area": "書房", "furniture": "中透明櫃", "subspace": "3層", "items": "婚禮相簿" },
+    { "id": 70, "area": "書房", "furniture": "中開放櫃", "subspace": "1層", "items": "休閒讀物" },
+    { "id": 71, "area": "書房", "furniture": "中開放櫃", "subspace": "2層", "items": "（空空如也）" },
+    { "id": 72, "area": "書房", "furniture": "中開放櫃", "subspace": "3層", "items": "文具、便條紙、識別證套、墊板、鉛筆盒" },
+    { "id": 73, "area": "書房", "furniture": "中開放櫃", "subspace": "4層", "items": "（空空如也）" },
+    { "id": 74, "area": "書房", "furniture": "左下櫃", "subspace": "1層", "items": "電腦用品、舊手機、寶可夢手環" },
+    { "id": 75, "area": "書房", "furniture": "左下櫃", "subspace": "2層", "items": "電腦用品、耳機、耳機塞" },
+    { "id": 76, "area": "書房", "furniture": "左中櫃", "subspace": "1層", "items": "旅遊用品、明信片" },
+    { "id": 77, "area": "書房", "furniture": "左中櫃", "subspace": "2層", "items": "空的文件夾、活頁夾" },
+    { "id": 78, "area": "書房", "furniture": "右中櫃", "subspace": "1層", "items": "保單、家用(戶籍謄本、房屋資料、大門鑰匙、QT資料)、證書(退伍證、離職證明、畢業證書、保經證書)、健檢報告" },
+    { "id": 79, "area": "書房", "furniture": "右中櫃", "subspace": "2層", "items": "護照、外幣、信用卡、存摺、大頭照、空錢包、隨身碟" },
+    { "id": 80, "area": "書房", "furniture": "右下櫃", "subspace": "1層", "items": "卡片、小書、紀念品" },
+    { "id": 81, "area": "書房", "furniture": "右下櫃", "subspace": "2層", "items": "台電證照及公文、公務員、大學文件" },
+    { "id": 82, "area": "主臥", "furniture": "吊櫃", "subspace": "櫃1", "items": "少穿衣物" },
+    { "id": 83, "area": "主臥", "furniture": "吊櫃", "subspace": "櫃2", "items": "換季衣物" },
+    { "id": 84, "area": "主臥", "furniture": "衣櫃", "subspace": "左上櫃", "items": "少穿的大外套、少穿的工作服" },
+    { "id": 85, "area": "主臥", "furniture": "衣櫃", "subspace": "右上櫃", "items": "遮陽帽、季節性造型配件、媽的衣物、熨斗、美髮器材、旅行備品、洗臉巾備品" },
+    { "id": 86, "area": "主臥", "furniture": "衣櫃", "subspace": "左吊區", "items": "男生大衣、長袖、短袖" },
+    { "id": 87, "area": "主臥", "furniture": "衣櫃", "subspace": "右吊區", "items": "女生外套、長袖、短袖" },
+    { "id": 88, "area": "主臥", "furniture": "衣櫃", "subspace": "左下櫃", "items": "少用的包包*2、泳裝、男生帥長褲" },
+    { "id": 89, "area": "主臥", "furniture": "衣櫃", "subspace": "右下櫃", "items": "女生常穿長褲、短褲、裙子" },
+    { "id": 90, "area": "主臥", "furniture": "衣櫃", "subspace": "左抽屜1", "items": "比基尼、發熱衣褲" },
+    { "id": 91, "area": "主臥", "furniture": "衣櫃", "subspace": "左抽屜2", "items": "毛帽、圍巾、手套、長襪、絲襪" },
+    { "id": 92, "area": "主臥", "furniture": "衣櫃", "subspace": "右抽屜1", "items": "女生內衣褲、衛生棉、背心" },
+    { "id": 93, "area": "主臥", "furniture": "衣櫃", "subspace": "右抽屜2", "items": "男生長褲、短褲、內褲" },
+    { "id": 94, "area": "主臥", "furniture": "梳妝台", "subspace": "左抽", "items": "髮飾、首飾、梳子" },
+    { "id": 95, "area": "主臥", "furniture": "梳妝台", "subspace": "右抽", "items": "化妝品、保養品" },
+    { "id": 96, "area": "主臥", "furniture": "床頭櫃", "subspace": "左抽1", "items": "（空空如也）" },
+    { "id": 97, "area": "主臥", "furniture": "床頭櫃", "subspace": "左抽2", "items": "（空空如也）" },
+    { "id": 98, "area": "主臥", "furniture": "床頭櫃", "subspace": "左抽3", "items": "（空空如也）" },
+    { "id": 99, "area": "主臥", "furniture": "床頭櫃", "subspace": "右抽1", "items": "閱讀器" },
+    { "id": 100, "area": "主臥", "furniture": "床頭櫃", "subspace": "右抽2", "items": "化妝棉、刷具" },
+    { "id": 101, "area": "主臥", "furniture": "床頭櫃", "subspace": "右抽3", "items": "眼部按摩、暖腹機、眼罩" },
+    { "id": 102, "area": "主臥", "furniture": "床底", "subspace": "抽屜1", "items": "拋棄式拖鞋、手錶盒" },
+    { "id": 103, "area": "主臥", "furniture": "床底", "subspace": "抽屜2", "items": "面膜、保養備品" },
+    { "id": 104, "area": "主臥", "furniture": "床底", "subspace": "抽屜3", "items": "床包" },
+    { "id": 105, "area": "次臥", "furniture": "層架", "subspace": "層架1", "items": "空箱、空箱(浴巾)、大紙袋" },
+    { "id": 106, "area": "次臥", "furniture": "層架", "subspace": "層架2", "items": "棉被、台電包包、寶寶用品" },
+    { "id": 107, "area": "次臥", "furniture": "層架", "subspace": "層架3", "items": "健身用品、精品包裝" },
+    { "id": 108, "area": "次臥", "furniture": "層架", "subspace": "層架4", "items": "泡腳桶、婚禮用品" },
+    { "id": 109, "area": "次臥", "furniture": "床頭櫃", "subspace": "左邊", "items": "外送袋、電熱毯、少用棉被" },
+    { "id": 110, "area": "次臥", "furniture": "床頭櫃", "subspace": "右邊", "items": "抱枕、露營寢具" }
+];
+
+        // 介面 DOM 元素
+        const searchInput = document.getElementById('search-input');
+        const resultsContainer = document.getElementById('results-container');
+        const emptyState = document.getElementById('empty-state');
+        const areaTagsContainer = document.getElementById('area-tags');
+        const statsSummary = document.getElementById('stats-summary');
+
+        let currentActiveArea = 'all';
+
+        // 初始化：計算統計、建立區域標籤、渲染卡片
+        function init() {
+            // 1. 計算摘要
+            const uniqueAreas = [...new Set(storageData.map(d => d.area))];
+            statsSummary.textContent = `共管理 ${uniqueAreas.length} 個區域 · ${storageData.length} 格收納空間`;
+
+            // 2. 建立區域快速過濾 Tag
+            uniqueAreas.forEach(area => {
+                const btn = document.createElement('button');
+                btn.className = "area-tag bg-slate-100 text-slate-600 px-4 py-1.5 rounded-full text-sm font-medium hover:bg-slate-200 transition-all whitespace-nowrap";
+                btn.textContent = area;
+                btn.setAttribute('data-area', area);
+                areaTagsContainer.appendChild(btn);
             });
-            document.getElementById('noResult').classList.toggle('hidden', data.length > 0);
+
+            // 3. 綁定事件監聽器
+            searchInput.addEventListener('input', renderResults);
+            
+            document.querySelectorAll('.area-tag').forEach(tag => {
+                tag.addEventListener('click', (e) => {
+                    document.querySelectorAll('.area-tag').forEach(t => {
+                        t.className = "area-tag bg-slate-100 text-slate-600 px-4 py-1.5 rounded-full text-sm font-medium hover:bg-slate-200 transition-all whitespace-nowrap";
+                    });
+                    e.target.className = "area-tag bg-indigo-600 text-white px-4 py-1.5 rounded-full text-sm font-medium transition-all shadow-sm shadow-indigo-100";
+                    currentActiveArea = e.target.getAttribute('data-area');
+                    renderResults();
+                });
+            });
+
+            // 4. 初次載入渲染
+            renderResults();
         }
-        function filterItems() {
-            const query = document.getElementById('searchInput').value.toLowerCase();
-            const filtered = inventory.filter(item => item.i.toLowerCase().includes(query) || item.r.toLowerCase().includes(query) || item.s.toLowerCase().includes(query));
-            renderItems(filtered);
+
+        // 搜尋核心邏輯與畫面渲染
+        function renderResults() {
+            const query = searchInput.value.trim().toLowerCase();
+            resultsContainer.innerHTML = '';
+
+            // 過濾資料
+            const filteredData = storageData.filter(item => {
+                const matchArea = (currentActiveArea === 'all' || item.area === currentActiveArea);
+                const matchKeyword = item.furniture.toLowerCase().includes(query) || 
+                                     item.subspace.toLowerCase().includes(query) || 
+                                     item.items.toLowerCase().includes(query) ||
+                                     item.area.toLowerCase().includes(query);
+                return matchArea && matchKeyword;
+            });
+
+            // 如果沒結果則顯示空狀態
+            if (filteredData.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            // 渲染過濾後的精美卡片
+            filteredData.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-5 rounded-2xl shadow-sm border border-slate-100 hover:shadow-md transition-all flex flex-col md:flex-row md:items-center justify-between gap-4";
+                
+                // 高亮標記文字
+                let highlightedItems = item.items || '（空空如也）';
+                if (query) {
+                    const regex = new RegExp(`(${query})`, 'gi');
+                    highlightedItems = highlightedItems.replace(regex, `<mark class="bg-amber-100 text-amber-900 px-1 rounded font-medium">$1</mark>`);
+                }
+
+                // 根據區域發放專屬顏色小 icon
+                let areaColor = "text-indigo-500 bg-indigo-50";
+                if(item.area === "廚房") areaColor = "text-emerald-500 bg-emerald-50";
+                if(item.area === "餐廳") areaColor = "text-amber-500 bg-amber-50";
+                if(item.area === "書房") areaColor = "text-violet-500 bg-violet-50";
+                if(item.area === "主臥") areaColor = "text-rose-500 bg-rose-50";
+
+                card.innerHTML = `
+                    <div class="flex-1">
+                        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider mb-2">
+                            <span class="px-2 py-0.5 rounded-md ${areaColor}">${item.area}</span>
+                            <span class="text-slate-400 font-normal"><i class="fa-solid fa-angle-right text-[10px]"></i></span>
+                            <span class="text-slate-600">${item.furniture}</span>
+                        </div>
+                        <div class="text-slate-800 text-base font-normal leading-relaxed">
+                            ${highlightedItems}
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-xl self-start md:self-auto border border-slate-100">
+                        <i class="fa-solid fa-box-open text-xs text-slate-400"></i>
+                        <span class="text-xs font-bold text-slate-600">${item.subspace}</span>
+                    </div>
+                `;
+                resultsContainer.appendChild(card);
+            });
         }
-        function setFilter(region) {
-            document.getElementById('searchInput').value = region;
-            filterItems();
-        }
-        renderItems(inventory);
+
+        // 啟動 APP
+        window.onload = init;
     </script>
 </body>
 </html>
